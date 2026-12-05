@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh Widget Jadwal Sholat</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px;color:#1f2937} code{background:#f1f5f9;padding:2px 4px;border-radius:4px}</style>
+</head>
+<body>
+  <h1>Contoh widget jadwal sholat</h1>
+
+  <p><strong>Widget 1 — lokasi otomatis.</strong> Saat halaman dibuka, browser meminta izin lokasi.
+     Selama menunggu atau bila izin ditolak, widget menampilkan lokasi bawaan dari <code>config.php</code>.
+     Lokasi yang ditemukan diingat di browser Anda selama 7 hari.</p>
+  <div class="jadwal-sholat-widget" data-lokasi="otomatis"></div>
+
+  <p><strong>Widget 2 — kota tetap.</strong> Selalu menampilkan kota yang ditulis di atribut, tanpa deteksi lokasi:</p>
+  <div class="jadwal-sholat-widget" data-prov="DKI JAKARTA" data-kabko="KOTA JAKARTA" data-lokasi="mati"></div>
+
+  <p>Pilihan <code>data-lokasi</code>: <code>otomatis</code>, <code>tombol</code> (bawaan, pengunjung mengetuk 📍),
+     atau <code>mati</code>. Deteksi lokasi hanya berjalan di halaman <strong>HTTPS</strong>.
+     Untuk memasang di situs lain, tambahkan <code>data-api="https://domain-anda/jadwalsholat/api.php"</code>
+     dan muat <code>widget.js</code> dengan alamat lengkapnya.</p>
+
+  <script src="widget.js" defer></script>
+</body>
+</html>
