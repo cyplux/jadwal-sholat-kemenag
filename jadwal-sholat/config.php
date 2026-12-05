@@ -25,7 +25,18 @@ return [
     // Batas waktu koneksi ke server Kemenag (detik).
     'timeout' => 20,
 
-    // Lokasi bawaan untuk halaman uji (tes.php).
+    // Tahun yang boleh diminta: tahun berjalan ± nilai ini (1 = tahun lalu s.d. tahun depan).
+    'rentang_tahun' => 1,
+
+    // Batas unduhan baru ke server Kemenag per menit (semua pengunjung bersama).
+    // Data yang sudah ada di cache tidak dihitung. 0 = tanpa batas (tidak disarankan).
+    'maks_unduh_per_menit' => 30,
+
+    // Situs lain yang boleh memanggil api.php dari JavaScript (CORS).
+    // '*' = semua situs. Bisa dipersempit, misalnya 'https://tokoanda.com'.
+    'cors_origin' => '*',
+
+    // Lokasi bawaan untuk tes.php dan untuk api.php bila prov/kabko tidak diisi.
     'provinsi_default' => 'JAWA TIMUR',
     'kabko_default'    => 'KAB. BONDOWOSO',
 ];

@@ -15,7 +15,18 @@
  * tidak dihubungi setiap kali halaman dibuka.
  */
 
-class KemenagSihatException extends RuntimeException {}
+/**
+ * Galat dengan kode yang sekaligus dipakai sebagai kode HTTP di api.php:
+ *   400 = masukan salah, 404 = nama wilayah tidak ada,
+ *   429 = batas unduh tercapai, 502 = server Kemenag bermasalah.
+ */
+class KemenagSihatException extends RuntimeException
+{
+    public const MASUKAN     = 400;
+    public const TIDAK_ADA   = 404;
+    public const BATAS       = 429;
+    public const SUMBER_GAGAL = 502;
+}
 
 class KemenagSihat
 {
@@ -71,8 +82,13 @@ class KemenagSihat
                 try {
                     return $this->unduhJadwal($namaProvinsi, $namaKabko, $tahun, $bulan, false);
                 } catch (KemenagSihatException $e) {
-                    // Token di cache mungkin sudah kedaluwarsa:
+                    // Hanya jika API menolak (token di cache mungkin kedaluwarsa):
                     // segarkan daftar wilayah lalu coba sekali lagi.
+                    // Nama salah / batas tercapai TIDAK dicoba ulang, supaya
+                    // permintaan iseng tidak memicu unduhan ke server Kemenag.
+                    if ($e->getCode() !== KemenagSihatException::SUMBER_GAGAL) {
+                        throw $e;
+                    }
                     return $this->unduhJadwal($namaProvinsi, $namaKabko, $tahun, $bulan, true);
                 }
             });
@@ -96,7 +112,7 @@ class KemenagSihat
 
         if (($r['status'] ?? null) != 1 || !isset($r['data']) || !is_array($r['data'])) {
             $pesan = is_string($r['message'] ?? null) ? $r['message'] : 'tanpa keterangan';
-            throw new KemenagSihatException("API menolak permintaan jadwal ($pesan).");
+            throw new KemenagSihatException("API menolak permintaan jadwal ($pesan).", KemenagSihatException::SUMBER_GAGAL);
         }
 
         // Rapikan: hanya ambil tanggal valid dan kolom waktu yang dikenal, format HH:MM.
@@ -115,7 +131,7 @@ class KemenagSihat
         ksort($jadwal);
 
         if (!$jadwal) {
-            throw new KemenagSihatException('Data jadwal kosong atau formatnya tidak dikenali.');
+            throw new KemenagSihatException('Data jadwal kosong atau formatnya tidak dikenali.', KemenagSihatException::SUMBER_GAGAL);
         }
 
         return [
@@ -140,6 +156,8 @@ class KemenagSihat
             $url .= '?' . http_build_query($param);
         }
 
+        $this->cekBatasUnduh();
+
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
@@ -161,14 +179,14 @@ class KemenagSihat
         curl_close($ch);
 
         if ($body === false) {
-            throw new KemenagSihatException("Gagal menghubungi server Kemenag: $err");
+            throw new KemenagSihatException("Gagal menghubungi server Kemenag: $err", KemenagSihatException::SUMBER_GAGAL);
         }
         if ($kode !== 200) {
-            throw new KemenagSihatException("Server Kemenag membalas HTTP $kode untuk /$path.");
+            throw new KemenagSihatException("Server Kemenag membalas HTTP $kode untuk /$path.", KemenagSihatException::SUMBER_GAGAL);
         }
         $json = json_decode($body, true);
         if (!is_array($json)) {
-            throw new KemenagSihatException("Balasan /$path bukan JSON yang valid.");
+            throw new KemenagSihatException("Balasan /$path bukan JSON yang valid.", KemenagSihatException::SUMBER_GAGAL);
         }
         return $json;
     }
@@ -177,7 +195,7 @@ class KemenagSihat
     private function daftarDariRespons(array $r): array
     {
         if (!isset($r['data']) || !is_array($r['data'])) {
-            throw new KemenagSihatException('Format daftar wilayah tidak dikenali.');
+            throw new KemenagSihatException('Format daftar wilayah tidak dikenali.', KemenagSihatException::SUMBER_GAGAL);
         }
         $hasil = [];
         foreach ($r['data'] as $item) {
@@ -186,7 +204,7 @@ class KemenagSihat
             }
         }
         if (!$hasil) {
-            throw new KemenagSihatException('Daftar wilayah kosong.');
+            throw new KemenagSihatException('Daftar wilayah kosong.', KemenagSihatException::SUMBER_GAGAL);
         }
         return $hasil;
     }
@@ -202,16 +220,58 @@ class KemenagSihat
         }
         // Tidak ketemu: JANGAN memakai entri pertama diam-diam (kesalahan skrip lama).
         $contoh = implode(', ', array_slice(array_column($daftar, 'name'), 0, 5));
-        throw new KemenagSihatException("$jenis \"$nama\" tidak ditemukan. Contoh nama yang tersedia: $contoh, ...");
+        throw new KemenagSihatException("$jenis \"$nama\" tidak ditemukan. Contoh nama yang tersedia: $contoh, ...", KemenagSihatException::TIDAK_ADA);
     }
 
     private function validasiPeriode(int $tahun, int $bulan): void
     {
         if ($bulan < 1 || $bulan > 12) {
-            throw new KemenagSihatException('Bulan harus 1 sampai 12.');
+            throw new KemenagSihatException('Bulan harus 1 sampai 12.', KemenagSihatException::MASUKAN);
         }
-        if ($tahun < 2000 || $tahun > 2100) {
-            throw new KemenagSihatException('Tahun di luar rentang yang diizinkan (2000–2100).');
+        // Rentang tahun dibatasi agar jumlah kombinasi yang bisa diminta tetap kecil.
+        $r   = (int) ($this->cfg['rentang_tahun'] ?? 1);
+        $ini = (int) date('Y');
+        if ($tahun < $ini - $r || $tahun > $ini + $r) {
+            throw new KemenagSihatException(
+                sprintf('Tahun harus antara %d dan %d.', $ini - $r, $ini + $r),
+                KemenagSihatException::MASUKAN
+            );
+        }
+    }
+
+    /**
+     * Batas sopan: paling banyak N unduhan ke server Kemenag per menit
+     * (berlaku untuk semua pengunjung bersama-sama). Data dari cache tidak dihitung.
+     */
+    private function cekBatasUnduh(): void
+    {
+        $maks = (int) ($this->cfg['maks_unduh_per_menit'] ?? 30);
+        if ($maks <= 0) {
+            return;
+        }
+        $h = fopen($this->cfg['cache_dir'] . '/_batas_unduh.json', 'c+');
+        if ($h === false) {
+            return;
+        }
+        try {
+            flock($h, LOCK_EX);
+            $kini  = time();
+            $catat = json_decode((string) stream_get_contents($h), true);
+            $catat = array_values(array_filter(is_array($catat) ? $catat : [],
+                fn($t) => is_int($t) && $t > $kini - 60));
+            if (count($catat) >= $maks) {
+                throw new KemenagSihatException(
+                    'Terlalu banyak permintaan data baru. Coba lagi dalam satu menit.',
+                    KemenagSihatException::BATAS
+                );
+            }
+            $catat[] = $kini;
+            ftruncate($h, 0);
+            rewind($h);
+            fwrite($h, json_encode($catat));
+        } finally {
+            flock($h, LOCK_UN);
+            fclose($h);
         }
     }
 
