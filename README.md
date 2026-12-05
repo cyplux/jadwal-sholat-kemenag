@@ -6,7 +6,7 @@ lalu menyajikannya sebagai:
 
 - **halaman demo** dengan pilihan provinsi, kabupaten/kota, dan tombol deteksi lokasi;
 - **API JSON** yang bisa dipanggil web atau aplikasi lain;
-- **widget** jadwal hari ini yang bisa ditempel di situs mana pun.
+- **widget** jadwal hari ini yang bisa ditempel di situs mana pun, dengan deteksi lokasi otomatis.
 
 Mendukung 38 provinsi dan seluruh kabupaten/kota yang tersedia di SIHAT, dengan zona waktu WIB/WITA/WIT.
 
@@ -24,7 +24,8 @@ Mendukung 38 provinsi dan seluruh kabupaten/kota yang tersedia di SIHAT, dengan 
 | `KemenagSihat.php` | Kelas inti: mengambil data dari SIHAT, menyimpan cache, menangani galat |
 | `api.php` | Endpoint JSON publik |
 | `tes.php` | Halaman demo (pilih wilayah + deteksi lokasi) |
-| `widget.js` | Widget jadwal hari ini |
+| `widget.js` | Widget jadwal hari ini (bisa mendeteksi lokasi pengunjung) |
+| `lokasi.js` | Logika deteksi lokasi, dipakai bersama oleh `tes.php` dan `widget.js` |
 | `contoh-widget.html` | Contoh pemasangan widget |
 | `cache/` | Dibuat otomatis; dikunci dengan `.htaccess` |
 
@@ -102,16 +103,26 @@ Tempel di halaman mana pun (termasuk blok *Custom HTML* di WordPress):
 <div class="jadwal-sholat-widget"
      data-api="https://domain-anda/jadwalsholat/api.php"
      data-prov="JAWA TIMUR"
-     data-kabko="KAB. BONDOWOSO"></div>
+     data-kabko="KAB. BONDOWOSO"
+     data-lokasi="otomatis"></div>
 <script src="https://domain-anda/jadwalsholat/widget.js" defer></script>
 ```
 
+| Atribut | Keterangan |
+|---|---|
+| `data-api` | Alamat `api.php`. Wajib bila widget dipasang di domain lain. |
+| `data-prov`, `data-kabko` | Lokasi awal/cadangan. Kosong = lokasi bawaan `config.php`. |
+| `data-lokasi` | `tombol` (bawaan): ada tombol 📍 untuk memakai lokasi pengunjung. `otomatis`: izin lokasi diminta saat halaman dibuka. `mati`: selalu memakai `data-prov`/`data-kabko`. |
+
 Widget menampilkan delapan waktu hari ini dan menyorot sholat wajib berikutnya
-(dihitung dengan jam daerah tersebut). Satu halaman boleh berisi beberapa widget.
+(dihitung dengan jam daerah tersebut). Lokasi pengunjung yang ditemukan disimpan di
+browser pengunjung (`localStorage`) selama 7 hari, sehingga izin tidak diminta setiap kunjungan.
+Deteksi lokasi hanya berjalan di halaman HTTPS; jika ditolak atau gagal, widget tetap
+menampilkan lokasi cadangan. Satu halaman boleh berisi beberapa widget.
 
 ---
 
-## Halaman demo dan deteksi lokasi
+## Halaman demo dan cara kerja deteksi lokasi
 
 `tes.php` menampilkan jadwal sebulan, kartu "hari ini", serta pilihan provinsi,
 kabupaten/kota, bulan, dan tahun. Tombol **Deteksi Lokasi Saya**:

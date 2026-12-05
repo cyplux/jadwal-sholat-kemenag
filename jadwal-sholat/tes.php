@@ -4,8 +4,8 @@
  *
  * Alur:
  *   1. Pengunjung memilih provinsi → daftar kab/kota diisi ulang lewat api.php (JavaScript).
- *   2. Atau menekan "Deteksi Lokasi Saya": koordinat browser → OpenStreetMap (Nominatim)
- *      → nama provinsi & kab/kota → dicocokkan dengan daftar Kemenag → formulir dikirim.
+ *   2. Atau menekan "Deteksi Lokasi Saya" (logika di lokasi.js): koordinat browser
+ *      → OpenStreetMap (Nominatim) → dicocokkan dengan daftar Kemenag → formulir dikirim.
  *   3. Server (PHP) mengambil jadwal sebulan dan menampilkannya.
  *
  * Halaman tetap berfungsi tanpa JavaScript (pilih lalu tekan "Tampilkan Jadwal").
@@ -184,6 +184,7 @@ if ($hariIni) {
   Data JSON: <a href="api.php?aksi=harian">api.php</a>.
 </footer>
 
+<script src="lokasi.js"></script>
 <script>
 (function () {
   'use strict';
@@ -226,122 +227,31 @@ if ($hariIni) {
       .then(function () { selKabko.disabled = false; });
   });
 
-  /* ---------- 2) Deteksi lokasi ---------- */
-
-  // Kode ISO 3166-2 provinsi (dari OpenStreetMap) → nama provinsi di Kemenag.
-  var ISO = {
-    'ID-AC': 'ACEH', 'ID-SU': 'SUMATERA UTARA', 'ID-SB': 'SUMATERA BARAT', 'ID-RI': 'RIAU',
-    'ID-KR': 'KEPULAUAN RIAU', 'ID-JA': 'JAMBI', 'ID-BE': 'BENGKULU', 'ID-SS': 'SUMATERA SELATAN',
-    'ID-BB': 'KEPULAUAN BANGKA BELITUNG', 'ID-LA': 'LAMPUNG', 'ID-BT': 'BANTEN', 'ID-JB': 'JAWA BARAT',
-    'ID-JK': 'DKI JAKARTA', 'ID-JT': 'JAWA TENGAH', 'ID-YO': 'D.I. YOGYAKARTA', 'ID-JI': 'JAWA TIMUR',
-    'ID-BA': 'BALI', 'ID-NB': 'NUSA TENGGARA BARAT', 'ID-NT': 'NUSA TENGGARA TIMUR',
-    'ID-KB': 'KALIMANTAN BARAT', 'ID-KS': 'KALIMANTAN SELATAN', 'ID-KT': 'KALIMANTAN TENGAH',
-    'ID-KI': 'KALIMANTAN TIMUR', 'ID-KU': 'KALIMANTAN UTARA', 'ID-GO': 'GORONTALO',
-    'ID-SN': 'SULAWESI SELATAN', 'ID-SG': 'SULAWESI TENGGARA', 'ID-ST': 'SULAWESI TENGAH',
-    'ID-SA': 'SULAWESI UTARA', 'ID-SR': 'SULAWESI BARAT', 'ID-MA': 'MALUKU', 'ID-MU': 'MALUKU UTARA',
-    'ID-PA': 'PAPUA', 'ID-PB': 'PAPUA BARAT', 'ID-PS': 'PAPUA SELATAN', 'ID-PT': 'PAPUA TENGAH',
-    'ID-PE': 'PAPUA PEGUNUNGAN', 'ID-PD': 'PAPUA BARAT DAYA'
-  };
-
-  /** Kunci pembanding nama provinsi: "Daerah Istimewa Yogyakarta" dan "D.I. YOGYAKARTA" → "DIYOGYAKARTA". */
-  function kunciProv(s) {
-    s = String(s || '').toUpperCase().replace(/^PROVINSI\s+/, '')
-      .replace('DAERAH KHUSUS IBUKOTA', 'DKI').replace('DAERAH KHUSUS', 'DKI')
-      .replace('DAERAH ISTIMEWA', 'DI');
-    return s.replace(/[^A-Z]/g, '');
-  }
-
-  function cocokProvinsi(alamat) {
-    var opsi = Array.prototype.map.call(selProv.options, function (o) { return o.value; });
-    var dariIso = ISO[alamat['ISO3166-2-lvl4']];
-    if (dariIso && opsi.indexOf(dariIso) !== -1) { return dariIso; }
-    var k = kunciProv(alamat.state || alamat.province);
-    for (var i = 0; i < opsi.length; i++) { if (kunciProv(opsi[i]) === k) { return opsi[i]; } }
-    return null;
-  }
-
-  /** Inti nama kab/kota: "Kabupaten Bondowoso" / "KAB. BONDOWOSO" → "BONDOWOSO". */
-  function inti(s) {
-    return String(s || '').toUpperCase()
-      .replace(/^(KABUPATEN ADMINISTRASI|KOTA ADMINISTRASI|KABUPATEN|KAB\.?|KOTA)\s+/, '')
-      .replace(/[^A-Z0-9]+/g, ' ').trim();
-  }
-  function jenis(s) {
-    s = String(s || '').toUpperCase();
-    if (/^KOTA\b/.test(s)) { return 'KOTA'; }
-    if (/^(KABUPATEN|KAB\b)/.test(s)) { return 'KAB'; }
-    return null;
-  }
-
-  /**
-   * Cocokkan alamat OSM dengan daftar kab/kota Kemenag.
-   * Skor: inti sama + jenis sama = 3; inti sama = 2; salah satu memuat yang lain = 1.
-   */
-  function cocokKabko(alamat, daftar) {
-    var kandidat = [];
-    var petunjuk = { city: 'KOTA', town: 'KOTA', municipality: 'KOTA',
-                     county: 'KAB', regency: 'KAB', state_district: 'KAB' };
-    Object.keys(petunjuk).forEach(function (kunci) {
-      if (alamat[kunci]) {
-        kandidat.push({ inti: inti(alamat[kunci]), jenis: jenis(alamat[kunci]) || petunjuk[kunci] });
-      }
-    });
-    var terbaik = null, skorTerbaik = 0;
-    daftar.forEach(function (nama) {
-      var ni = inti(nama), nj = jenis(nama);
-      kandidat.forEach(function (c) {
-        if (!c.inti) { return; }
-        var skor = 0;
-        if (c.inti === ni) { skor = (c.jenis === nj) ? 3 : 2; }
-        else if (ni.length >= 4 && (c.inti.indexOf(ni) !== -1 || ni.indexOf(c.inti) !== -1)) { skor = 1; }
-        if (skor > skorTerbaik) { skorTerbaik = skor; terbaik = nama; }
-      });
-    });
-    return terbaik;
-  }
-
+  /* ---------- 2) Deteksi lokasi (logikanya di lokasi.js) ---------- */
   function deteksi() {
     tombol.disabled = true;
-    status('Meminta izin lokasi…');
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      // Dibulatkan ±100 m: cukup untuk tingkat kabupaten, lebih menjaga privasi.
-      var lat = pos.coords.latitude.toFixed(3), lon = pos.coords.longitude.toFixed(3);
-      status('Mencari nama wilayah…');
-      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&accept-language=id'
-            + '&lat=' + lat + '&lon=' + lon)
-        .then(function (r) { if (!r.ok) { throw new Error('Layanan peta sedang tidak tersedia.'); } return r.json(); })
-        .then(function (osm) {
-          var alamat = osm.address || {};
-          if (alamat.country_code && alamat.country_code !== 'id') {
-            throw new Error('Lokasi Anda berada di luar Indonesia.');
-          }
-          var prov = cocokProvinsi(alamat);
-          if (!prov) { throw new Error('Provinsi tidak dikenali. Silakan pilih secara manual.'); }
-          selProv.value = prov;
-          return ambilKabko(prov).then(function (daftar) {
-            var kabko = cocokKabko(alamat, daftar);
-            isiKabko(daftar, kabko);
-            if (!kabko) {
-              throw new Error('Provinsi ' + prov + ' terdeteksi, tetapi kab/kota belum dikenali. Silakan pilih secara manual.');
-            }
-            status('Terdeteksi: ' + kabko + ', ' + prov + '. Memuat jadwal…');
-            var kini = new Date();
-            document.getElementById('bln').value = String(kini.getMonth() + 1);
-            document.getElementById('thn').value = String(kini.getFullYear());
-            form.submit();
-          });
-        })
-        .catch(function (e) { status(e.message); tombol.disabled = false; });
-    }, function (err) {
-      var pesan = { 1: 'Izin lokasi ditolak. Silakan pilih secara manual.',
-                    2: 'Lokasi tidak dapat ditentukan.', 3: 'Waktu habis saat mencari lokasi.' };
-      status(pesan[err.code] || 'Gagal mendapatkan lokasi.');
-      tombol.disabled = false;
-    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    status('Meminta izin lokasi dan mencari nama wilayah…');
+    JadwalLokasi.deteksi(API)
+      .then(function (h) {
+        selProv.value = h.prov;
+        isiKabko(h.daftarKabko, h.kabko);
+        if (!h.kabko) {
+          throw new Error('Provinsi ' + h.prov + ' terdeteksi, tetapi kab/kota belum dikenali. Silakan pilih secara manual.');
+        }
+        status('Terdeteksi: ' + h.kabko + ', ' + h.prov + '. Memuat jadwal…');
+        var kini = new Date();
+        document.getElementById('bln').value = String(kini.getMonth() + 1);
+        document.getElementById('thn').value = String(kini.getFullYear());
+        form.submit();
+      })
+      .catch(function (e) {
+        status(e.message + ' Anda tetap dapat memilih wilayah secara manual.');
+        tombol.disabled = false;
+      });
   }
 
   // Tombol hanya ditampilkan bila browser mendukung dan halaman dibuka lewat HTTPS.
-  if ('geolocation' in navigator && window.isSecureContext && window.fetch) {
+  if (window.JadwalLokasi && JadwalLokasi.didukung()) {
     tombol.hidden = false;
     tombol.addEventListener('click', deteksi);
   }
