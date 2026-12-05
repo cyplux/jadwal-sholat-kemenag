@@ -1,0 +1,10 @@
+---
+# Petunjuk deploy untuk cPanel "Git Version Control".
+# Saat tombol "Deploy HEAD Commit" ditekan, berkas PHP di folder jadwal-sholat/
+# disalin ke public_html/jadwalsholat (https://domain-anda/jadwalsholat).
+# Folder cache di server tidak disentuh.
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/jadwalsholat/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -f jadwal-sholat/*.php $DEPLOYPATH
