@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh Widget Jadwal Sholat</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px;color:#1f2937} code{background:#f1f5f9;padding:2px 4px;border-radius:4px}</style>
+</head>
+<body>
+  <h1>Contoh widget jadwal sholat</h1>
+  <p>Widget 1 memakai lokasi bawaan dari <code>config.php</code>:</p>
+  <div class="jadwal-sholat-widget"></div>
+
+  <p>Widget 2 memilih kota lain lewat atribut <code>data-prov</code> dan <code>data-kabko</code>:</p>
+  <div class="jadwal-sholat-widget" data-prov="DKI JAKARTA" data-kabko="KOTA JAKARTA"></div>
+
+  <p>Untuk memasang di situs lain, tambahkan <code>data-api="https://domain-anda/jadwalsholat/api.php"</code>
+     dan muat <code>widget.js</code> dengan alamat lengkapnya.</p>
+
+  <script src="widget.js" defer></script>
+</body>
+</html>

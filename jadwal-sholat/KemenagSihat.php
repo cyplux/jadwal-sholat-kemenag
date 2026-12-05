@@ -94,6 +94,36 @@ class KemenagSihat
             });
     }
 
+    /**
+     * Zona waktu provinsi (jam di jadwal Kemenag adalah jam setempat).
+     * Mengembalikan ['id' => 'Asia/Jakarta', 'nama' => 'WIB'], dst.
+     */
+    public static function zonaWaktu(string $namaProvinsi): array
+    {
+        $p = strtoupper(trim($namaProvinsi));
+        $wit  = ['MALUKU', 'PAPUA'];
+        $wita = ['BALI', 'NUSA TENGGARA', 'KALIMANTAN SELATAN', 'KALIMANTAN TIMUR',
+                 'KALIMANTAN UTARA', 'SULAWESI', 'GORONTALO'];
+        foreach ($wit as $awal) {
+            if (str_starts_with($p, $awal)) {
+                return ['id' => 'Asia/Jayapura', 'nama' => 'WIT'];
+            }
+        }
+        foreach ($wita as $awal) {
+            if (str_starts_with($p, $awal)) {
+                return ['id' => 'Asia/Makassar', 'nama' => 'WITA'];
+            }
+        }
+        return ['id' => 'Asia/Jakarta', 'nama' => 'WIB'];
+    }
+
+    /** Tanggal hari ini (YYYY-MM-DD) menurut zona waktu provinsi. */
+    public static function hariIni(string $namaProvinsi): string
+    {
+        $z = self::zonaWaktu($namaProvinsi);
+        return (new DateTimeImmutable('now', new DateTimeZone($z['id'])))->format('Y-m-d');
+    }
+
     /* ================================================================
      * BAGIAN INTERNAL
      * ================================================================ */
@@ -142,6 +172,7 @@ class KemenagSihat
             'tahun'    => $tahun,
             'bulan'    => $bulan,
             'sumber'   => 'SIHAT Bimas Islam Kemenag RI — ' . $this->cfg['referer'],
+            'zona'     => self::zonaWaktu((string) ($r['prov'] ?? $prov['name']))['nama'],
             'diambil'  => date('c'),
             'jadwal'   => $jadwal,
         ];

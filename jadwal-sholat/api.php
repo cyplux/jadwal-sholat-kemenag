@@ -63,7 +63,8 @@ try {
             kirimOk(bersihkan($api->getJadwal($prov, $kabko, $thn, $bln)), 3600);
 
         case 'harian':
-            $tgl = teks('tgl', date('Y-m-d'));
+            // "Hari ini" mengikuti zona waktu provinsi (WIB/WITA/WIT), bukan jam server.
+            $tgl = teks('tgl', KemenagSihat::hariIni($prov));
             $d   = DateTime::createFromFormat('!Y-m-d', $tgl);
             if (!$d || $d->format('Y-m-d') !== $tgl) {
                 kirimGalat(400, 'Format tgl harus YYYY-MM-DD, misalnya 2026-12-05.');
@@ -128,6 +129,8 @@ function angka(string $nama, int $bawaan): int
 function bersihkan(array $j): array
 {
     unset($j['diambil']);
+    // Hitung ulang zona agar data cache lama (tanpa field zona) tetap lengkap.
+    $j['zona'] = KemenagSihat::zonaWaktu((string) ($j['provinsi'] ?? ''))['nama'];
     return $j;
 }
 
