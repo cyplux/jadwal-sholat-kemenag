@@ -111,7 +111,7 @@ if ($hariIni) {
         <label for="prov">Provinsi</label>
         <select id="prov" name="prov">
           <?php foreach ($daftarProv as $p): ?>
-            <option value="<?= e($p) ?>"<?= strcasecmp($p, $prov) === 0 ? ' selected' : '' ?>><?= e($p) ?></option>
+            <option value="<?= e($p) ?>"<?= KemenagSihat::samaNama($p, $prov) ? ' selected' : '' ?>><?= e($p) ?></option>
           <?php endforeach; ?>
         </select>
       </div>
@@ -119,7 +119,7 @@ if ($hariIni) {
         <label for="kabko">Kabupaten/Kota</label>
         <select id="kabko" name="kabko">
           <?php foreach ($daftarKabko as $k): ?>
-            <option value="<?= e($k) ?>"<?= strcasecmp($k, $kabko) === 0 ? ' selected' : '' ?>><?= e($k) ?></option>
+            <option value="<?= e($k) ?>"<?= KemenagSihat::samaNama($k, $kabko) ? ' selected' : '' ?>><?= e($k) ?></option>
           <?php endforeach; ?>
         </select>
       </div>

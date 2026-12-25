@@ -38,5 +38,5 @@ return [
 
     // Lokasi bawaan untuk tes.php dan untuk api.php bila prov/kabko tidak diisi.
     'provinsi_default' => 'JAWA TIMUR',
-    'kabko_default'    => 'KAB. BONDOWOSO',
+    'kabko_default'    => 'KABUPATEN BONDOWOSO',
 ];
