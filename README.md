@@ -56,7 +56,8 @@ Unggah folder `jadwal-sholat/` ke `public_html` lewat File Manager, lalu buka
 
 Semua permintaan memakai metode `GET`. Parameter `prov` dan `kabko` yang tidak diisi
 memakai lokasi bawaan di `config.php`. Nama wilayah ditulis seperti di Kemenag
-(huruf besar/kecil bebas), misalnya `KAB. BONDOWOSO`, `KOTA SURABAYA`.
+(huruf besar/kecil bebas), misalnya `KABUPATEN BONDOWOSO`, `KOTA SURABAYA`.
+Ejaan lama seperti `KAB. BONDOWOSO` dan `DKI JAKARTA` tetap diterima.
 
 | Permintaan | Hasil |
 |---|---|
@@ -73,7 +74,7 @@ Contoh balasan `aksi=harian`:
   "status": "ok",
   "data": {
     "provinsi": "JAWA TIMUR",
-    "kabko": "KAB. BONDOWOSO",
+    "kabko": "KABUPATEN BONDOWOSO",
     "lintang": "7° 54' 45.64\" S",
     "bujur": "113° 49' 15.17\" E",
     "sumber": "SIHAT Bimas Islam Kemenag RI — https://bimasislam.kemenag.go.id/jadwal-sholat",
@@ -103,7 +104,7 @@ Tempel di halaman mana pun (termasuk blok *Custom HTML* di WordPress):
 <div class="jadwal-sholat-widget"
      data-api="https://domain-anda/jadwalsholat/api.php"
      data-prov="JAWA TIMUR"
-     data-kabko="KAB. BONDOWOSO"
+     data-kabko="KABUPATEN BONDOWOSO"
      data-lokasi="otomatis"></div>
 <script src="https://domain-anda/jadwalsholat/widget.js" defer></script>
 ```

@@ -16,7 +16,7 @@
   'use strict';
   if (window.JadwalLokasi) { return; }
 
-  // Kode ISO 3166-2 provinsi (dari OpenStreetMap) → nama provinsi di Kemenag.
+  // Kode ISO 3166-2 provinsi (dari OpenStreetMap) → nama provinsi; dicocokkan lewat kunciProv(), jadi ejaan boleh beda.
   var ISO = {
     'ID-AC': 'ACEH', 'ID-SU': 'SUMATERA UTARA', 'ID-SB': 'SUMATERA BARAT', 'ID-RI': 'RIAU',
     'ID-KR': 'KEPULAUAN RIAU', 'ID-JA': 'JAMBI', 'ID-BE': 'BENGKULU', 'ID-SS': 'SUMATERA SELATAN',
@@ -40,9 +40,7 @@
   }
 
   function cocokProvinsi(alamat, daftarProv) {
-    var dariIso = ISO[alamat['ISO3166-2-lvl4']];
-    if (dariIso && daftarProv.indexOf(dariIso) !== -1) { return dariIso; }
-    var k = kunciProv(alamat.state || alamat.province);
+    var k = kunciProv(ISO[alamat['ISO3166-2-lvl4']] || alamat.state || alamat.province);
     for (var i = 0; i < daftarProv.length; i++) {
       if (k && kunciProv(daftarProv[i]) === k) { return daftarProv[i]; }
     }
@@ -68,7 +66,8 @@
    */
   function cocokKabko(alamat, daftar) {
     var kandidat = [];
-    var petunjuk = { city: 'KOTA', town: 'KOTA', municipality: 'KOTA',
+    // city_district dipakai Jakarta ("Jakarta Selatan"); di kota lain isinya kecamatan dan tidak cocok dengan daftar.
+    var petunjuk = { city_district: 'KOTA', city: 'KOTA', town: 'KOTA', municipality: 'KOTA',
                      county: 'KAB', regency: 'KAB', state_district: 'KAB' };
     Object.keys(petunjuk).forEach(function (kunci) {
       if (alamat[kunci]) {

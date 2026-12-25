@@ -7,7 +7,7 @@
  *   <div class="jadwal-sholat-widget"
  *        data-api="https://domain-anda/jadwalsholat/api.php"
  *        data-prov="JAWA TIMUR"
- *        data-kabko="KAB. BONDOWOSO"
+ *        data-kabko="KABUPATEN BONDOWOSO"
  *        data-lokasi="otomatis"></div>
  *   <script src="https://domain-anda/jadwalsholat/widget.js" defer></script>
  *

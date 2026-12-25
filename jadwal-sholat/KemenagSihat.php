@@ -9,7 +9,7 @@
  *                             → jadwal 1 bulan    (GET /jadwal?prov=&kabko=&thn=&bln=)
  *
  * ID provinsi/kab/kota di API berupa token terenkripsi, jadi pengguna cukup
- * menulis NAMA (misalnya "KAB. BONDOWOSO"); kelas ini yang mencarikan token-nya.
+ * menulis NAMA (misalnya "KABUPATEN BONDOWOSO"); kelas ini yang mencarikan token-nya.
  *
  * Semua hasil disimpan di cache berupa file JSON agar server Kemenag
  * tidak dihubungi setiap kali halaman dibuka.
@@ -115,6 +115,21 @@ class KemenagSihat
             }
         }
         return ['id' => 'Asia/Jakarta', 'nama' => 'WIB'];
+    }
+
+    /**
+     * Apakah dua nama menunjuk wilayah yang sama? Kemenag pernah mengganti ejaannya
+     * ("KAB. BONDOWOSO" menjadi "KABUPATEN BONDOWOSO", "DKI JAKARTA" menjadi
+     * "DAERAH KHUSUS IBUKOTA JAKARTA"), jadi ejaan lama dan baru dianggap sama.
+     */
+    public static function samaNama(string $a, string $b): bool
+    {
+        $baku = static fn(string $s): string => preg_replace(
+            ['/\s+/', '/^KAB(\.\s*|\s+)/', '/^(DKI|DAERAH KHUSUS)\s+(?!IBUKOTA)/', '/^D\.?\s*I\.?\s+/'],
+            [' ', 'KABUPATEN ', 'DAERAH KHUSUS IBUKOTA ', 'DAERAH ISTIMEWA '],
+            strtoupper(trim($s))
+        );
+        return $baku($a) === $baku($b);
     }
 
     /** Tanggal hari ini (YYYY-MM-DD) menurut zona waktu provinsi. */
@@ -240,12 +255,11 @@ class KemenagSihat
         return $hasil;
     }
 
-    /** Cari entri berdasarkan nama (tanpa membedakan huruf besar/kecil & spasi ganda). */
+    /** Cari entri berdasarkan nama (huruf besar/kecil, spasi ganda, dan singkatan lama diabaikan). */
     private function cariNama(array $daftar, string $nama, string $jenis): array
     {
-        $cari = $this->normal($nama);
         foreach ($daftar as $item) {
-            if ($this->normal($item['name']) === $cari) {
+            if (self::samaNama($item['name'], $nama)) {
                 return $item;
             }
         }
@@ -363,7 +377,7 @@ class KemenagSihat
         return strtoupper(preg_replace('/\s+/', ' ', trim($s)));
     }
 
-    /** Nama aman untuk nama file: "KAB. BONDOWOSO" -> "kab-bondowoso". */
+    /** Nama aman untuk nama file: "KABUPATEN BONDOWOSO" -> "kabupaten-bondowoso". */
     private function slug(string $s): string
     {
         $s = strtolower(preg_replace('/[^A-Za-z0-9]+/', '-', $this->normal($s)));
