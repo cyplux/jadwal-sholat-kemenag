@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jadwal Sholat Kemenag</string>
+    <string name="widget_name">Jadwal Sholat Hari Ini</string>
+    <string name="widget_description">Jadwal sholat resmi SIHAT Bimas Islam Kemenag RI dengan sorotan waktu sholat berikutnya.</string>
+</resources>

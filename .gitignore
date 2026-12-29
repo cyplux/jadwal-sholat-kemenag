@@ -1,2 +1,10 @@
 # Cache jadwal (dibuat otomatis oleh skrip)
 jadwal-sholat/cache/
+
+# Android Widget build artifacts
+android-widget/.gradle/
+android-widget/build/
+android-widget/app/build/
+android-widget/local.properties
+android-widget/.idea/
+

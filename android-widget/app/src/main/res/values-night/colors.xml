@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="teal_primary">#14B8A6</color>
+    <color name="teal_dark">#0F766E</color>
+    <color name="teal_soft">#134E4A</color>
+    <color name="teal_on_active">#FFFFFF</color>
+    <color name="teal_label_on_active">#CCFBF1</color>
+
+    <color name="bg_screen">#0F172A</color>
+    <color name="bg_card">#1E293B</color>
+    <color name="bg_tile">#0F172A</color>
+    <color name="border_card">#334155</color>
+    <color name="border_tile">#334155</color>
+
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
+</resources>
