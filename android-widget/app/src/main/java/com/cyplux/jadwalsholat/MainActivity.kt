@@ -53,7 +53,8 @@ class MainActivity : AppCompatActivity() {
 
     private var provinces: List<String> = emptyList()
     private var kabkos: List<String> = emptyList()
-    private var suppressProvListener = false
+    private var lastSelectedProvPos = -1
+    private var kabkoLoadJob: kotlinx.coroutines.Job? = null
     private var currentDaily: DailyPrayer? = null
 
     private data class ColViews(
@@ -118,7 +119,8 @@ class MainActivity : AppCompatActivity() {
 
         spinnerProv.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                if (suppressProvListener || pos !in provinces.indices) return
+                if (pos == lastSelectedProvPos || pos !in provinces.indices) return
+                lastSelectedProvPos = pos
                 loadKabkoList(provinces[pos], selectTarget = null)
             }
 
@@ -261,16 +263,15 @@ class MainActivity : AppCompatActivity() {
             try {
                 val list = withContext(Dispatchers.IO) { client.getProvinsi().map { it.name } }
                 provinces = list
-                suppressProvListener = true
+                val savedIdx = provinces.indexOfFirst { KemenagSihatClient.samaNama(it, prefs.provinsi) }
+                    .takeIf { it >= 0 } ?: 0
+                lastSelectedProvPos = savedIdx
                 spinnerProv.adapter = ArrayAdapter(
                     this@MainActivity,
                     android.R.layout.simple_spinner_dropdown_item,
                     provinces
                 )
-                val savedIdx = provinces.indexOfFirst { KemenagSihatClient.samaNama(it, prefs.provinsi) }
-                    .takeIf { it >= 0 } ?: 0
                 spinnerProv.setSelection(savedIdx, false)
-                suppressProvListener = false
                 loadKabkoList(provinces[savedIdx], selectTarget = prefs.kabko)
             } catch (e: Exception) {
                 tvStatus.text = "Gagal memuat wilayah: ${e.message}"
@@ -279,7 +280,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadKabkoList(provName: String, selectTarget: String?) {
-        scope.launch {
+        kabkoLoadJob?.cancel()
+        kabkoLoadJob = scope.launch {
             tvStatus.text = "Memuat kabupaten/kota…"
             try {
                 val list = withContext(Dispatchers.IO) { client.getKabko(provName).map { it.name } }
@@ -296,6 +298,8 @@ class MainActivity : AppCompatActivity() {
                 }
                 spinnerKabko.setSelection(targetIdx, false)
                 tvStatus.text = "Siap. Ketuk tema di atas untuk langsung mengganti tampilan widget."
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 tvStatus.text = "Gagal memuat kab/kota: ${e.message}"
             }
@@ -367,9 +371,8 @@ class MainActivity : AppCompatActivity() {
                 prefs.saveLocation(detected.provinsi, detected.kabko, autoDetected = true)
                 val provIdx = provinces.indexOfFirst { KemenagSihatClient.samaNama(it, detected.provinsi) }
                 if (provIdx >= 0) {
-                    suppressProvListener = true
+                    lastSelectedProvPos = provIdx
                     spinnerProv.setSelection(provIdx, false)
-                    suppressProvListener = false
                     loadKabkoList(provinces[provIdx], selectTarget = detected.kabko)
                 }
                 tvStatus.text = "Lokasi terdeteksi: ${PrayerPrefs.formatShortCity(detected.kabko)}"

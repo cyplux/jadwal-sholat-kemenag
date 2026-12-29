@@ -90,7 +90,7 @@ object LocationHelper {
 
         val kabkos = client.getKabko(matchedProv)
         val matchedKabko = matchBest(kabkos.map { it.name }, cityCandidates)
-            ?: kabkos.first().name
+            ?: throw IllegalStateException("Kab/kota di $matchedProv belum dikenali. Silakan pilih manual.")
 
         return DetectedRegion(matchedProv, matchedKabko)
     }
