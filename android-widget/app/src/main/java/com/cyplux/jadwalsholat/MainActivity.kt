@@ -98,6 +98,7 @@ class MainActivity : AppCompatActivity() {
 
         colViews = mapOf(
             "subuh" to ColViews(findViewById(R.id.app_col_subuh), findViewById(R.id.app_lbl_subuh), findViewById(R.id.app_val_subuh)),
+            "terbit" to ColViews(findViewById(R.id.app_col_terbit), findViewById(R.id.app_lbl_terbit), findViewById(R.id.app_val_terbit)),
             "dzuhur" to ColViews(findViewById(R.id.app_col_dzuhur), findViewById(R.id.app_lbl_dzuhur), findViewById(R.id.app_val_dzuhur)),
             "ashar" to ColViews(findViewById(R.id.app_col_ashar), findViewById(R.id.app_lbl_ashar), findViewById(R.id.app_val_ashar)),
             "maghrib" to ColViews(findViewById(R.id.app_col_maghrib), findViewById(R.id.app_lbl_maghrib), findViewById(R.id.app_val_maghrib)),
@@ -211,8 +212,8 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     thumbH
                 )
-                scaleType = ImageView.ScaleType.FIT_XY
-                setImageBitmap(theme.renderRoundedBackground(this@MainActivity, 320, 140, 28f))
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setImageBitmap(theme.renderPreviewThumb(this@MainActivity, 320, 140, 26f))
             }
 
             val title = TextView(this).apply {
@@ -236,7 +237,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderPreviewTheme(theme: WidgetTheme) {
-        previewBg.setImageBitmap(theme.renderRoundedBackground(this, 960, 360, 72f))
+        previewBg.setImageBitmap(theme.renderPreviewThumb(this, 960, 280, 52f))
         val shadowColor = if (theme.isLightSurface) Color.TRANSPARENT else Color.parseColor("#66000000")
         val shadowRadius = if (theme.isLightSurface) 0f else 2f
 
@@ -330,9 +331,8 @@ class MainActivity : AppCompatActivity() {
         previewHijri.text = hijri
 
         val imsak = daily.waktu["imsak"] ?: "--:--"
-        val terbit = daily.waktu["terbit"] ?: "--:--"
         val dhuha = daily.waktu["dhuha"] ?: "--:--"
-        tvSunnah.text = "Imsak $imsak   ·   Terbit $terbit   ·   Dhuha $dhuha"
+        tvSunnah.text = "Imsak $imsak   ·   Dhuha $dhuha"
 
         val next = KemenagSihatClient.findNextPrayer(daily)
         val activePillRes = if (theme.isLightSurface) {

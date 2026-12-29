@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.widget.RemoteViews
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
         private val COLUMNS = mapOf(
             "subuh" to PrayerColumnIds(R.id.col_subuh, R.id.lbl_subuh, R.id.val_subuh),
+            "terbit" to PrayerColumnIds(R.id.col_terbit, R.id.lbl_terbit, R.id.val_terbit),
             "dzuhur" to PrayerColumnIds(R.id.col_dzuhur, R.id.lbl_dzuhur, R.id.val_dzuhur),
             "ashar" to PrayerColumnIds(R.id.col_ashar, R.id.lbl_ashar, R.id.val_ashar),
             "maghrib" to PrayerColumnIds(R.id.col_maghrib, R.id.lbl_maghrib, R.id.val_maghrib),
@@ -42,6 +44,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         updateWidgetsAsync(context, appWidgetManager, appWidgetIds, forceRefresh = false)
+    }
+
+    /** Dipanggil otomatis setiap kali pengguna mengubah ukuran (resize) widget di Home Screen. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        updateWidgetsAsync(context, appWidgetManager, intArrayOf(appWidgetId), forceRefresh = false)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -82,15 +95,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 val theme = prefs.widgetTheme
                 val client = KemenagSihatClient(appContext)
                 val daily = client.getDailyPrayer(prefs.provinsi, prefs.kabko, forceRefresh)
-                val views = buildSuccessViews(appContext, daily, theme)
                 for (id in widgetIds) {
+                    val (wPx, hPx) = resolveWidgetPixels(appContext, manager.getAppWidgetOptions(id))
+                    val views = buildSuccessViews(appContext, daily, theme, wPx, hPx)
                     manager.updateAppWidget(id, views)
                 }
                 scheduleNextTick(appContext, daily)
             } catch (e: Exception) {
                 val prefs = PrayerPrefs(appContext)
-                val views = buildErrorViews(appContext, prefs.kabko, prefs.widgetTheme)
                 for (id in widgetIds) {
+                    val (wPx, hPx) = resolveWidgetPixels(appContext, manager.getAppWidgetOptions(id))
+                    val views = buildErrorViews(appContext, prefs.kabko, prefs.widgetTheme, wPx, hPx)
                     manager.updateAppWidget(id, views)
                 }
             } finally {
@@ -99,16 +114,44 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    /** Menghitung ukuran piksel aktual widget (portrait) agar background proporsional tanpa stretch. */
+    private fun resolveWidgetPixels(context: Context, options: Bundle?): Pair<Int, Int> {
+        val density = context.resources.displayMetrics.density
+        val minW = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+        val maxH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+        val minH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+
+        val widthDp = if (minW > 0) minW else 320
+        val heightDp = when {
+            maxH > 0 -> maxH
+            minH > 0 -> minH
+            else -> 84
+        }
+
+        // Skala ~2x agar tetap tajam sekaligus hemat memori RemoteViews
+        val scale = density.coerceIn(1.5f, 2.5f)
+        val wPx = (widthDp * scale).toInt().coerceIn(240, 1000)
+        val hPx = (heightDp * scale).toInt().coerceIn(96, 680)
+        return wPx to hPx
+    }
+
     private fun buildSuccessViews(
         context: Context,
         daily: DailyPrayer,
-        theme: WidgetTheme
+        theme: WidgetTheme,
+        widthPx: Int,
+        heightPx: Int
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_prayer)
         wireClickActions(context, views)
 
-        val bgBitmap = theme.renderRoundedBackground(context)
-        views.setImageViewBitmap(R.id.widget_bg, bgBitmap)
+        val radiusPx = (20f * context.resources.displayMetrics.density.coerceIn(1.5f, 2.5f))
+        val bgBitmap = theme.renderRoundedBackground(context, widthPx, heightPx, radiusPx)
+        if (bgBitmap != null) {
+            views.setImageViewBitmap(R.id.widget_bg, bgBitmap)
+        } else {
+            views.setImageViewResource(R.id.widget_bg, 0)
+        }
 
         val next = KemenagSihatClient.findNextPrayer(daily)
         val activePillRes = if (theme.isLightSurface) {
@@ -145,11 +188,21 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     private fun buildErrorViews(
         context: Context,
         kabko: String,
-        theme: WidgetTheme
+        theme: WidgetTheme,
+        widthPx: Int,
+        heightPx: Int
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_prayer)
         wireClickActions(context, views)
-        views.setImageViewBitmap(R.id.widget_bg, theme.renderRoundedBackground(context))
+
+        val radiusPx = (20f * context.resources.displayMetrics.density.coerceIn(1.5f, 2.5f))
+        val bgBitmap = theme.renderRoundedBackground(context, widthPx, heightPx, radiusPx)
+        if (bgBitmap != null) {
+            views.setImageViewBitmap(R.id.widget_bg, bgBitmap)
+        } else {
+            views.setImageViewResource(R.id.widget_bg, 0)
+        }
+
         for ((_, col) in COLUMNS) {
             views.setInt(col.containerId, "setBackgroundResource", 0)
             views.setTextColor(col.labelId, theme.textPrimaryColor)

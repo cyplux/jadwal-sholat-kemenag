@@ -75,23 +75,23 @@
         <FrameLayout
             android:id="@+id/preview_widget_container"
             android:layout_width="match_parent"
-            android:layout_height="148dp">
+            android:layout_height="104dp">
 
             <ImageView
                 android:id="@+id/preview_bg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@null"
-                android:scaleType="fitXY" />
+                android:scaleType="centerCrop" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="16dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="14dp">
+                android:paddingStart="10dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -106,10 +106,23 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp">
-                        <TextView android:id="@+id/app_lbl_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Subuh" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:id="@+id/app_val_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
+                        <TextView android:id="@+id/app_lbl_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Subuh" android:textSize="11sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="--:--" android:textSize="13sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/app_col_terbit"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
+                        <TextView android:id="@+id/app_lbl_terbit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Terbit" android:textSize="11sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_terbit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="--:--" android:textSize="13sp" android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -119,10 +132,10 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp">
-                        <TextView android:id="@+id/app_lbl_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dzuhur" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:id="@+id/app_val_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
+                        <TextView android:id="@+id/app_lbl_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Dzuhur" android:textSize="11sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="--:--" android:textSize="13sp" android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -132,10 +145,10 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp">
-                        <TextView android:id="@+id/app_lbl_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ashar" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:id="@+id/app_val_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
+                        <TextView android:id="@+id/app_lbl_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Ashar" android:textSize="11sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="--:--" android:textSize="13sp" android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -145,10 +158,10 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp">
-                        <TextView android:id="@+id/app_lbl_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Maghrib" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:id="@+id/app_val_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
+                        <TextView android:id="@+id/app_lbl_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Maghrib" android:textSize="11sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="--:--" android:textSize="13sp" android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -158,10 +171,10 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="5dp"
-                        android:paddingBottom="5dp">
-                        <TextView android:id="@+id/app_lbl_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Isya" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:id="@+id/app_val_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
+                        <TextView android:id="@+id/app_lbl_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Isya" android:textSize="11sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="--:--" android:textSize="13sp" android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -186,26 +199,27 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="Bondowoso"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/preview_tv_hijri"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
                         android:text="Memuat…"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Strip Ringkas Waktu Sunnah (Imsak, Terbit, Dhuha) -->
+        <!-- Strip Ringkas Waktu Sunnah (Imsak, Dhuha) -->
         <TextView
             android:id="@+id/app_tv_sunnah"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:gravity="center"
-            android:text="Imsak --:--   ·   Terbit --:--   ·   Dhuha --:--"
+            android:text="Imsak --:--   ·   Dhuha --:--"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
