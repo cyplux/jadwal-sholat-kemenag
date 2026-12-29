@@ -10,211 +10,233 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="18dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="28dp">
 
-        <!-- Title -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Jadwal Sholat Kemenag"
-            android:textColor="@color/teal_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:layout_marginBottom="16dp"
-            android:text="Data resmi SIHAT Bimas Islam Kementerian Agama RI"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
-
-        <!-- Preview Jadwal Hari Ini -->
+        <!-- Header Minimalis -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_widget_card"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/app_tv_city"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Memuat…"
-                        android:textColor="@color/teal_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/app_tv_subtitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Mengambil jadwal hari ini…"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-                </LinearLayout>
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/app_tv_next_pill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_pill"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:text="…"
-                    android:textColor="@color/teal_primary"
-                    android:textSize="11sp"
+                    android:text="Jadwal Sholat"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/app_tv_date_full"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Memuat tanggal…"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Grid 2x4 di dalam aplikasi -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/app_tile_imsak"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_imsak" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Imsak" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_imsak" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/app_tile_subuh"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Subuh" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/app_tile_terbit"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_terbit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Terbit" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_terbit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/app_tile_dhuha"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_dhuha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dhuha" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_dhuha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/app_tile_dzuhur"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dzuhur" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/app_tile_ashar"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ashar" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/app_tile_maghrib"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Maghrib" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/app_tile_isya"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_tile_normal"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView android:id="@+id/app_lbl_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Isya" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                    <TextView android:id="@+id/app_val_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_toggle_app_mode"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Mode: Otomatis"
+                android:textSize="11sp"
+                app:cornerRadius="999dp" />
         </LinearLayout>
 
-        <!-- Pengaturan Wilayah -->
+        <!-- Live Preview Widget (Persis seperti di Home Screen) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="8dp"
+            android:text="Pratinjau Widget"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <FrameLayout
+            android:id="@+id/preview_widget_container"
+            android:layout_width="match_parent"
+            android:layout_height="148dp">
+
+            <ImageView
+                android:id="@+id/preview_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/app_col_subuh"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+                        <TextView android:id="@+id/app_lbl_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Subuh" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_subuh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/app_col_dzuhur"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+                        <TextView android:id="@+id/app_lbl_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dzuhur" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_dzuhur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/app_col_ashar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+                        <TextView android:id="@+id/app_lbl_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ashar" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_ashar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/app_col_maghrib"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+                        <TextView android:id="@+id/app_lbl_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Maghrib" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/app_col_isya"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+                        <TextView android:id="@+id/app_lbl_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Isya" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/app_val_isya" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp">
+
+                    <TextView
+                        android:id="@+id/preview_tv_city"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Bondowoso"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/preview_tv_hijri"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Memuat…"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Strip Ringkas Waktu Sunnah (Imsak, Terbit, Dhuha) -->
+        <TextView
+            android:id="@+id/app_tv_sunnah"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Imsak --:--   ·   Terbit --:--   ·   Dhuha --:--"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <!-- Pilihan Tema Widget -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="10dp"
+            android:text="Pilih Tema Widget"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/theme_picker_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- Pengaturan Lokasi Minimalis -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:background="@drawable/bg_widget_card"
             android:orientation="vertical"
             android:padding="16dp">
@@ -222,7 +244,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Pengaturan Lokasi Widget"
+                android:text="Lokasi Jadwal"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -238,13 +260,13 @@
             <Spinner
                 android:id="@+id/spinner_provinsi"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="4dp" />
+                android:layout_height="46dp"
+                android:layout_marginTop="2dp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:text="Kabupaten / Kota"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
@@ -252,8 +274,8 @@
             <Spinner
                 android:id="@+id/spinner_kabko"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="4dp" />
+                android:layout_height="46dp"
+                android:layout_marginTop="2dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -268,7 +290,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="Deteksi Lokasi"
+                    android:text="Deteksi GPS"
+                    app:cornerRadius="12dp"
                     app:strokeColor="@color/teal_primary" />
 
                 <com.google.android.material.button.MaterialButton
@@ -277,7 +300,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="Simpan &amp; Muat" />
+                    android:text="Simpan"
+                    app:cornerRadius="12dp" />
             </LinearLayout>
 
             <TextView
@@ -295,24 +319,16 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="16dp"
-            android:text="Pasang Widget ke Layar Utama (Home Screen)"
-            android:textSize="14sp" />
+            android:text="Pasang Widget ke Layar Utama"
+            android:textSize="14sp"
+            app:cornerRadius="14dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Atau tekan lama di layar utama HP → Widget → Jadwal Sholat Kemenag"
-            android:textColor="@color/text_muted"
-            android:textSize="11sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:text="Sumber data: SIHAT Bimas Islam Kemenag RI (cache lokal 30 hari)"
+            android:text="Data resmi SIHAT Bimas Islam Kemenag RI · Cache lokal 30 hari"
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
 

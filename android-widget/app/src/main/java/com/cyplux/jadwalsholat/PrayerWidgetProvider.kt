@@ -8,7 +8,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -19,17 +18,14 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.cyplux.jadwalsholat.ACTION_REFRESH"
         const val ACTION_TICK = "com.cyplux.jadwalsholat.ACTION_TICK"
 
-        private data class TileIds(val containerId: Int, val labelId: Int, val valueId: Int)
+        private data class PrayerColumnIds(val containerId: Int, val labelId: Int, val valueId: Int)
 
-        private val TILES = mapOf(
-            "imsak" to TileIds(R.id.tile_imsak, R.id.lbl_imsak, R.id.val_imsak),
-            "subuh" to TileIds(R.id.tile_subuh, R.id.lbl_subuh, R.id.val_subuh),
-            "terbit" to TileIds(R.id.tile_terbit, R.id.lbl_terbit, R.id.val_terbit),
-            "dhuha" to TileIds(R.id.tile_dhuha, R.id.lbl_dhuha, R.id.val_dhuha),
-            "dzuhur" to TileIds(R.id.tile_dzuhur, R.id.lbl_dzuhur, R.id.val_dzuhur),
-            "ashar" to TileIds(R.id.tile_ashar, R.id.lbl_ashar, R.id.val_ashar),
-            "maghrib" to TileIds(R.id.tile_maghrib, R.id.lbl_maghrib, R.id.val_maghrib),
-            "isya" to TileIds(R.id.tile_isya, R.id.lbl_isya, R.id.val_isya)
+        private val COLUMNS = mapOf(
+            "subuh" to PrayerColumnIds(R.id.col_subuh, R.id.lbl_subuh, R.id.val_subuh),
+            "dzuhur" to PrayerColumnIds(R.id.col_dzuhur, R.id.lbl_dzuhur, R.id.val_dzuhur),
+            "ashar" to PrayerColumnIds(R.id.col_ashar, R.id.lbl_ashar, R.id.val_ashar),
+            "maghrib" to PrayerColumnIds(R.id.col_maghrib, R.id.lbl_maghrib, R.id.val_maghrib),
+            "isya" to PrayerColumnIds(R.id.col_isya, R.id.lbl_isya, R.id.val_isya)
         )
 
         fun triggerUpdateAll(context: Context, forceRefresh: Boolean = false) {
@@ -83,16 +79,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val prefs = PrayerPrefs(appContext)
+                val theme = prefs.widgetTheme
                 val client = KemenagSihatClient(appContext)
                 val daily = client.getDailyPrayer(prefs.provinsi, prefs.kabko, forceRefresh)
-                val views = buildSuccessViews(appContext, daily, prefs.isAutoLocation)
+                val views = buildSuccessViews(appContext, daily, theme)
                 for (id in widgetIds) {
                     manager.updateAppWidget(id, views)
                 }
                 scheduleNextTick(appContext, daily)
             } catch (e: Exception) {
                 val prefs = PrayerPrefs(appContext)
-                val views = buildErrorViews(appContext, prefs.kabko, e.message ?: "Gagal memuat")
+                val views = buildErrorViews(appContext, prefs.kabko, prefs.widgetTheme)
                 for (id in widgetIds) {
                     manager.updateAppWidget(id, views)
                 }
@@ -105,59 +102,63 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     private fun buildSuccessViews(
         context: Context,
         daily: DailyPrayer,
-        autoLoc: Boolean
+        theme: WidgetTheme
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_prayer)
         wireClickActions(context, views)
 
-        views.setTextViewText(R.id.tv_city, daily.kabko)
-        val dateStr = KemenagSihatClient.formatTanggalIndonesia(daily.tanggal)
-        val locTag = if (autoLoc) " · GPS" else ""
-        views.setTextViewText(R.id.tv_date_zone, "$dateStr · ${daily.zona}$locTag")
+        val bgBitmap = theme.renderRoundedBackground(context)
+        views.setImageViewBitmap(R.id.widget_bg, bgBitmap)
 
         val next = KemenagSihatClient.findNextPrayer(daily)
-        val badgeText = if (next != null) {
-            "Berikutnya: ${next.label} ${next.time}"
+        val activePillRes = if (theme.isLightSurface) {
+            R.drawable.bg_active_prayer_pill_light
         } else {
-            "Selesai hari ini"
+            R.drawable.bg_active_prayer_pill
         }
-        views.setTextViewText(R.id.tv_next_badge, badgeText)
 
-        val colorPrimary = ContextCompat.getColor(context, R.color.text_primary)
-        val colorSecondary = ContextCompat.getColor(context, R.color.text_secondary)
-        val colorActiveText = ContextCompat.getColor(context, R.color.teal_on_active)
-        val colorActiveLabel = ContextCompat.getColor(context, R.color.teal_label_on_active)
-
-        for ((key, tile) in TILES) {
+        for ((key, col) in COLUMNS) {
             val timeStr = daily.waktu[key] ?: "--:--"
-            views.setTextViewText(tile.valueId, timeStr)
+            views.setTextViewText(col.valueId, timeStr)
             val isNext = (next != null && next.key == key)
             if (isNext) {
-                views.setInt(tile.containerId, "setBackgroundResource", R.drawable.bg_tile_active)
-                views.setTextColor(tile.labelId, colorActiveLabel)
-                views.setTextColor(tile.valueId, colorActiveText)
+                views.setInt(col.containerId, "setBackgroundResource", activePillRes)
+                views.setTextColor(col.labelId, theme.activeAccentColor)
+                views.setTextColor(col.valueId, theme.activeAccentColor)
             } else {
-                views.setInt(tile.containerId, "setBackgroundResource", R.drawable.bg_tile_normal)
-                views.setTextColor(tile.labelId, colorSecondary)
-                views.setTextColor(tile.valueId, colorPrimary)
+                views.setInt(col.containerId, "setBackgroundResource", 0)
+                views.setTextColor(col.labelId, theme.textPrimaryColor)
+                views.setTextColor(col.valueId, theme.textPrimaryColor)
             }
         }
 
-        views.setTextViewText(R.id.tv_footer, "SIHAT Bimas Islam Kemenag RI")
+        views.setTextViewText(R.id.tv_city, PrayerPrefs.formatShortCity(daily.kabko))
+        views.setTextColor(R.id.tv_city, theme.textSecondaryColor)
+
+        val hijri = HijriDateHelper.fromGregorian(daily.tanggal, daily.timeZoneId)
+        views.setTextViewText(R.id.tv_hijri, hijri)
+        views.setTextColor(R.id.tv_hijri, theme.textSecondaryColor)
+
         return views
     }
 
     private fun buildErrorViews(
         context: Context,
         kabko: String,
-        errorMsg: String
+        theme: WidgetTheme
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_prayer)
         wireClickActions(context, views)
-        views.setTextViewText(R.id.tv_city, kabko)
-        views.setTextViewText(R.id.tv_date_zone, "Offline / gagal memuat")
-        views.setTextViewText(R.id.tv_next_badge, "Ketuk ↻")
-        views.setTextViewText(R.id.tv_footer, errorMsg)
+        views.setImageViewBitmap(R.id.widget_bg, theme.renderRoundedBackground(context))
+        for ((_, col) in COLUMNS) {
+            views.setInt(col.containerId, "setBackgroundResource", 0)
+            views.setTextColor(col.labelId, theme.textPrimaryColor)
+            views.setTextColor(col.valueId, theme.textPrimaryColor)
+        }
+        views.setTextViewText(R.id.tv_city, PrayerPrefs.formatShortCity(kabko))
+        views.setTextColor(R.id.tv_city, theme.textSecondaryColor)
+        views.setTextViewText(R.id.tv_hijri, "Ketuk untuk muat ulang")
+        views.setTextColor(R.id.tv_hijri, theme.textSecondaryColor)
         return views
     }
 
@@ -172,31 +173,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         views.setOnClickPendingIntent(R.id.widget_root, openAppPending)
-
-        val refreshIntent = Intent(context, PrayerWidgetProvider::class.java).apply {
-            action = ACTION_REFRESH
-        }
-        val refreshPending = PendingIntent.getBroadcast(
-            context,
-            101,
-            refreshIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        views.setOnClickPendingIntent(R.id.btn_refresh, refreshPending)
     }
 
     private fun scheduleNextTick(context: Context, daily: DailyPrayer) {
         val next = KemenagSihatClient.findNextPrayer(daily)
         val triggerAt = if (next != null) {
-            // 15 detik setelah waktu sholat masuk agar sorotan berpindah ke sholat berikutnya
             next.triggerAtMillis + 15_000L
         } else {
             KemenagSihatClient.nextMidnightMillis(daily.timeZoneId)
         }
-
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val pending = tickPendingIntent(context)
-        alarmManager.set(AlarmManager.RTC, triggerAt, pending)
+        alarmManager.set(AlarmManager.RTC, triggerAt, tickPendingIntent(context))
     }
 
     private fun cancelNextAlarm(context: Context) {
